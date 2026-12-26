@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0E14" />
+  <meta name="description" content="Dünya Radyo Web — Tarayıcı üzerinden dünyanın dört bir yanındaki canlı radyo istasyonlarını düşük veri modu, uyku zamanlayıcısı ve canlı VU metre ile dinleyin." />
+  <title>Dünya Radyo — Canlı Global Web Oynatıcı</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Studio Header -->
+    <header class="studio-header" id="studioHeader">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+            <circle cx="18" cy="18" r="7.5" stroke="#F59E0B" stroke-width="2" />
+            <ellipse cx="18" cy="18" rx="3.8" ry="7.5" stroke="#F59E0B" stroke-width="1.5" />
+            <line x1="10.5" y1="18" x2="25.5" y2="18" stroke="#F59E0B" stroke-width="1.5" />
+            <path d="M8 10.5A12.5 12.5 0 0 1 28 10.5" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+            <path d="M5 7.5A16.5 16.5 0 0 1 31 7.5" stroke="#F59E0B" stroke-width="1.7" stroke-linecap="round" opacity="0.5" />
+            <circle cx="28.5" cy="9.5" r="2.8" fill="#10B981" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Dünya Radyo</h1>
+          <span class="brand-subtitle" id="dataRateHint">Canlı Web Yayını</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          id="lowDataToggle"
+          class="pill-btn"
+          type="button"
+          aria-pressed="false"
+          title="Düşük veri tüketimi modu (≤64 kbps akışlar, logo indirme kapalı)"
+        >
+          <span class="pill-dot" aria-hidden="true"></span>
+          <span class="pill-label">Düşük Veri</span>
+        </button>
+
+        <button
+          id="sleepTimerBtn"
+          class="pill-btn"
+          type="button"
+          aria-haspopup="dialog"
+          title="Uyku zamanlayıcısı"
+        >
+          <svg class="btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <span class="pill-label" id="sleepTimerBadge">Uyku</span>
+        </button>
+
+        <button
+          id="embedModalBtn"
+          class="pill-btn icon-only-sm"
+          type="button"
+          aria-haspopup="dialog"
+          title="Web sitenize iframe ile gömün"
+        >
+          <svg class="btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6" />
+            <polyline points="8 6 2 12 8 18" />
+          </svg>
+          <span class="pill-label hide-xs">Göm</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Responsive Workspace -->
+    <main class="studio-main">
+      <!-- Left / Top: Broadcast Console Deck -->
+      <section class="console-column" aria-label="Radyo Oynatıcı Konsolu">
+        <div class="console-card">
+          <!-- Status Row -->
+          <div class="console-status-row">
+            <div class="on-air-badge" id="onAirBadge">
+              <span class="on-air-dot" aria-hidden="true"></span>
+              <span id="onAirText">HAZIR</span>
+            </div>
+            <div class="telemetry-tags">
+              <span class="telemetry-chip" id="codecBadge">--</span>
+              <span class="telemetry-chip" id="bitrateBadge">-- kbps</span>
+              <span class="telemetry-chip eco-chip hidden" id="ecoSavingsBadge">~24 MB/sa</span>
+            </div>
+          </div>
+
+          <!-- Active Station Display -->
+          <div class="now-playing-row">
+            <div class="station-avatar" id="nowPlayingAvatar" aria-hidden="true">
+              <span id="nowPlayingMonogram">DR</span>
+              <img id="nowPlayingImg" alt="" class="hidden" />
+            </div>
+            <div class="now-playing-info">
+              <h2 class="station-name" id="nowPlayingName">Bir istasyon seçin</h2>
+              <p class="station-meta" id="nowPlayingMeta">Dünyanın dört bir yanından canlı radyo</p>
+              <p class="station-substatus" id="streamStatusMsg">Arka planda kesintisiz dinleme desteklenir</p>
+            </div>
+            <button
+              id="favCurrentBtn"
+              class="icon-btn"
+              type="button"
+              aria-label="Favorilere ekle"
+              title="Favorilere ekle"
+              disabled
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Dual-Channel Stereo VU Meter -->
+          <div class="vu-panel" aria-label="Ses Seviyesine Duyarlı VU Metre">
+            <div class="vu-header">
+              <span class="vu-title">VU METRE · L / R</span>
+              <span class="vu-mode" id="vuModeLabel">BEKLEMEDE</span>
+            </div>
+            <div class="vu-canvas-wrap">
+              <canvas id="vuCanvas" width="360" height="72" aria-hidden="true"></canvas>
+            </div>
+            <div class="vu-scale" aria-hidden="true">
+              <span>-36</span>
+              <span>-24</span>
+              <span>-12</span>
+              <span>-6</span>
+              <span>-3</span>
+              <span class="vu-zero">0</span>
+              <span class="vu-hot">+3 dB</span>
+            </div>
+          </div>
+
+          <!-- Transport & Volume Controls -->
+          <div class="transport-bar">
+            <div class="transport-buttons">
+              <button id="prevBtn" class="control-btn" type="button" aria-label="Önceki istasyon" title="Önceki istasyon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                  <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+                </svg>
+              </button>
+
+              <button id="playPauseBtn" class="play-btn" type="button" aria-label="Oynat veya Duraklat" title="Oynat / Duraklat">
+                <svg id="playIcon" viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg id="pauseIcon" class="hidden" viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+                  <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                </svg>
+                <span id="loadingSpinner" class="spinner hidden" aria-hidden="true"></span>
+              </button>
+
+              <button id="nextBtn" class="control-btn" type="button" aria-label="Sonraki istasyon" title="Sonraki istasyon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                  <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="volume-group">
+              <button id="muteBtn" class="icon-btn" type="button" aria-label="Sesi kapat veya aç" title="Sesi kapat / aç">
+                <svg id="volOnIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <svg id="volOffIcon" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <line x1="23" y1="9" x2="17" y2="15" />
+                  <line x1="17" y1="9" x2="23" y2="15" />
+                </svg>
+              </button>
+              <input
+                id="volumeSlider"
+                class="volume-slider"
+                type="range"
+                min="0"
+                max="100"
+                value="80"
+                aria-label="Ses seviyesi"
+              />
+              <span class="volume-pct" id="volumePct">80%</span>
+            </div>
+          </div>
+
+          <!-- Active Sleep Timer Banner -->
+          <div class="sleep-active-bar hidden" id="sleepActiveBar">
+            <div class="sleep-active-info">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span>Uyku zamanlayıcısı: <strong id="sleepCountdownText">00:00</strong></span>
+            </div>
+            <button id="cancelSleepInlineBtn" class="text-btn" type="button">İptal</button>
+          </div>
+        </div>
+
+        <!-- Low Data Mode Info Strip -->
+        <div class="eco-banner hidden" id="ecoBanner">
+          <div class="eco-banner-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+          </div>
+          <div class="eco-banner-text">
+            <strong>Düşük Veri Modu Aktif</strong>
+            <span>64 kbps ve altı akışlar önceliklendirilir, istasyon logoları indirilmez.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right / Bottom: Filters & Worldwide Station Directory -->
+      <section class="directory-column" aria-label="İstasyon Dizini ve Filtreler">
+        <!-- Search & Country Select Row -->
+        <div class="filter-controls">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="İstasyon, şehir veya müzik türü ara..."
+              autocomplete="off"
+              aria-label="Radyo istasyonu ara"
+            />
+            <button id="clearSearchBtn" class="clear-btn hidden" type="button" aria-label="Aramayı temizle">×</button>
+          </div>
+
+          <div class="select-wrap">
+            <label for="countrySelect" class="sr-only">Ülke seçin</label>
+            <select id="countrySelect" aria-label="Ülkeye göre filtrele">
+              <option value="">Tüm Ülkeler (Dünya)</option>
+              <option value="TR">Türkiye</option>
+              <option value="US">Amerika Birleşik Devletleri</option>
+              <option value="GB">Birleşik Krallık</option>
+              <option value="DE">Almanya</option>
+              <option value="FR">Fransa</option>
+              <option value="IT">İtalya</option>
+              <option value="ES">İspanya</option>
+              <option value="NL">Hollanda</option>
+              <option value="JP">Japonya</option>
+              <option value="BR">Brezilya</option>
+              <option value="CA">Kanada</option>
+              <option value="AU">Avustralya</option>
+              <option value="GR">Yunanistan</option>
+              <option value="AZ">Azerbaycan</option>
+              <option value="SE">İsveç</option>
+              <option value="CH">İsviçre</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Quick Country Chips -->
+        <div class="chip-scroller" id="countryQuickChips" role="tablist" aria-label="Hızlı ülke filtresi">
+          <button class="filter-chip active" data-country="" type="button">Dünya</button>
+          <button class="filter-chip" data-country="TR" type="button">Türkiye</button>
+          <button class="filter-chip" data-country="US" type="button">ABD</button>
+          <button class="filter-chip" data-country="GB" type="button">İngiltere</button>
+          <button class="filter-chip" data-country="DE" type="button">Almanya</button>
+          <button class="filter-chip" data-country="FR" type="button">Fransa</button>
+          <button class="filter-chip" data-country="IT" type="button">İtalya</button>
+          <button class="filter-chip" data-country="JP" type="button">Japonya</button>
+          <button class="filter-chip" data-country="BR" type="button">Brezilya</button>
+          <button class="filter-chip" data-country="FAV" type="button">Favoriler</button>
+        </div>
+
+        <!-- Category / Genre Chips -->
+        <div class="chip-scroller genre-scroller" id="categoryChips" role="tablist" aria-label="Kategori filtresi">
+          <button class="genre-chip active" data-tag="" type="button">Tümü</button>
+          <button class="genre-chip" data-tag="pop" type="button">Pop</button>
+          <button class="genre-chip" data-tag="jazz" type="button">Caz</button>
+          <button class="genre-chip" data-tag="classical" type="button">Klasik</button>
+          <button class="genre-chip" data-tag="news" type="button">Haber</button>
+          <button class="genre-chip" data-tag="rock" type="button">Rock</button>
+          <button class="genre-chip" data-tag="electronic" type="button">Elektronik</button>
+          <button class="genre-chip" data-tag="lofi" type="button">Lo-Fi</button>
+          <button class="genre-chip" data-tag="chillout" type="button">Chillout</button>
+          <button class="genre-chip" data-tag="folk" type="button">Halk / Folk</button>
+          <button class="genre-chip" data-tag="ambient" type="button">Ambient</button>
+          <button class="genre-chip" data-tag="sport" type="button">Spor</button>
+        </div>
+
+        <!-- Directory Meta Header -->
+        <div class="directory-header">
+          <span class="directory-count" id="stationCountLabel">İstasyonlar yükleniyor...</span>
+          <button id="refreshStationsBtn" class="text-btn" type="button">Yenile</button>
+        </div>
+
+        <!-- Station Grid / List -->
+        <div id="stationList" class="station-list" role="list" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <!-- Sleep Timer Modal -->
+    <div id="sleepModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sleepModalTitle">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 id="sleepModalTitle">Uyku Zamanlayıcısı</h3>
+          <button id="closeSleepModal" class="icon-btn" type="button" aria-label="Kapat">×</button>
+        </div>
+        <p class="modal-desc">Süre dolduğunda ses son 5 saniyede yumuşakça kısılarak yayın otomatik durdurulur.</p>
+        <div class="preset-grid">
+          <button class="preset-btn" data-minutes="5" type="button">5 dk</button>
+          <button class="preset-btn" data-minutes="15" type="button">15 dk</button>
+          <button class="preset-btn" data-minutes="30" type="button">30 dk</button>
+          <button class="preset-btn" data-minutes="45" type="button">45 dk</button>
+          <button class="preset-btn" data-minutes="60" type="button">60 dk</button>
+          <button class="preset-btn" data-minutes="90" type="button">90 dk</button>
+        </div>
+        <div class="custom-timer-row">
+          <input id="customSleepMinutes" type="number" min="1" max="240" placeholder="Özel süre (dk)" aria-label="Özel uyku süresi dakika" />
+          <button id="startCustomSleepBtn" class="primary-btn" type="button">Başlat</button>
+        </div>
+        <button id="stopSleepModalBtn" class="danger-outline-btn hidden" type="button">Zamanlayıcıyı Kapat</button>
+      </div>
+    </div>
+
+    <!-- Iframe Embed Modal -->
+    <div id="embedModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="embedModalTitle">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 id="embedModalTitle">Web Sitenize Gömün (Iframe)</h3>
+          <button id="closeEmbedModal" class="icon-btn" type="button" aria-label="Kapat">×</button>
+        </div>
+        <p class="modal-desc">Bu kodu herhangi bir HTML, WordPress veya web sitenize yapıştırarak Dünya Radyo oynatıcısını doğrudan gömebilirsiniz.</p>
+        <div class="embed-toggles">
+          <label class="checkbox-label">
+            <input type="checkbox" id="embedCompactCheck" checked />
+            <span>Kompakt gömme görünümü (?embed=1)</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="embedLowDataCheck" />
+            <span>Düşük veri modu varsayılan açık</span>
+          </label>
+        </div>
+        <pre class="code-box"><code id="embedCodeOutput"></code></pre>
+        <div class="modal-actions">
+          <button id="copyEmbedCodeBtn" class="primary-btn full-width" type="button">Iframe Kodunu Kopyala</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

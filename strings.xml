@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Dünya Radyo</string>
+    <string name="nav_web_player">Web Oynatıcı</string>
+    <string name="nav_iframe_studio">Iframe Gömme</string>
+    <string name="nav_deploy_guide">Kurulum</string>
+    <string name="status_live_radio">CANLI YAYIN</string>
+    <string name="status_ready">HAZIR</string>
+    <string name="action_reload_web">Yenile</string>
+    <string name="action_copy_iframe">Iframe Kodunu Kopyala</string>
+    <string name="action_share_iframe">Kodu Paylaş</string>
+    <string name="copied_to_clipboard">Iframe kodu panoya kopyalandı</string>
+    <string name="iframe_studio_title">Siteye Gömme (Iframe) Önizleme</string>
+    <string name="iframe_studio_subtitle">Web oynatıcısının sitenizde nasıl görüneceğini canlı test edin ve hazır iframe kodunu alın.</string>
+    <string name="embed_mode_compact">Kompakt Gömülü</string>
+    <string name="embed_mode_standard">Standart Kart</string>
+    <string name="embed_mode_full">Tam Stüdyo</string>
+    <string name="embed_option_low_data">Düşük Veri Varsayılan</string>
+    <string name="embed_option_country">Başlangıç Ülkesi</string>
+    <string name="embed_host_url_label">Web Oynatıcı URL Adresiniz</string>
+    <string name="embed_code_heading">Hazır HTML Iframe Kodu</string>
+    <string name="embed_live_preview_heading">Örnek Web Sayfasında Canlı Önizleme</string>
+    <string name="deploy_title">Bağımsız Web Sürümü Kurulumu</string>
+    <string name="deploy_subtitle">Projenin /web klasörü Android uygulamasından tamamen bağımsız çalışır; herhangi bir web sunucusuna yükleyebilirsiniz.</string>
+    <string name="notification_channel_name">Dünya Radyo Arka Plan Yayını</string>
+    <string name="notification_playing_title">Dünya Radyo Çalıyor</string>
+    <string name="notification_playing_fallback">Canlı radyo yayını arka planda devam ediyor</string>
+</resources>

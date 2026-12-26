@@ -1,0 +1,6 @@
+{
+  "name": "Dünya Radyo",
+  "description": "Tarayıcı uyumlu, düşük veri modlu, uyku zamanlayıcılı ve VU metreli global web radyo oynatıcısı ve iframe gömme stüdyosu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

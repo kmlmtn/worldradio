@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dünya Radyo — Iframe Gömme Örneği</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #0F172A;
+      color: #E2E8F0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .host-site {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .host-header {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #1E293B;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .host-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #FBBF24;
+      margin-bottom: 4px;
+    }
+    .host-header h1 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+    .host-header p {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: #94A3B8;
+    }
+    .iframe-frame {
+      width: 100%;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 18px;
+      overflow: hidden;
+      background: #0B0E14;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      height: 560px;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="host-site">
+    <header class="host-header">
+      <span class="host-tag">Örnek Web Sitesi</span>
+      <h1>Sitenize Gömülü Dünya Radyo Oynatıcısı</h1>
+      <p>Aşağıdaki alan standart bir HTML &lt;iframe&gt; etiketi ile dış web sitenize gömülmüş canlı oynatıcıyı gösterir.</p>
+    </header>
+    <div class="iframe-frame">
+      <iframe
+        id="demoIframe"
+        src="index.html?embed=1&compact=1"
+        title="Dünya Radyo Canlı Gömülü Oynatıcı"
+        allow="autoplay; clipboard-write"
+        loading="lazy"
+      ></iframe>
+    </div>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const targetParams = new URLSearchParams();
+    targetParams.set('embed', '1');
+    if (params.get('compact') !== '0') targetParams.set('compact', '1');
+    if (params.get('lowdata') === '1') targetParams.set('lowdata', '1');
+    if (params.get('country')) targetParams.set('country', params.get('country'));
+    if (params.get('tag')) targetParams.set('tag', params.get('tag'));
+    const h = parseInt(params.get('h') || '560', 10);
+    const frame = document.getElementById('demoIframe');
+    frame.style.height = (Number.isFinite(h) ? Math.min(760, Math.max(360, h)) : 560) + 'px';
+    frame.src = 'index.html?' + targetParams.toString();
+  </script>
+</body>
+</html>
