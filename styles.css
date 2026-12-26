@@ -39,14 +39,19 @@ html,
 body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  max-width: 100%;
   min-height: 100%;
   background: radial-gradient(circle at 12% 0%, rgba(245, 158, 11, 0.08), transparent 42%),
               radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.06), transparent 36%),
               var(--bg-void);
   color: var(--text-primary);
   font-family: var(--font-sans);
+  font-size: 16px;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 .hidden {
@@ -66,21 +71,21 @@ body {
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 12px 14px 24px;
+  padding: 10px 12px 28px;
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-/* Embedded / Iframe Compact Mode */
+/* Embedded / Iframe Mode — Full-bleed responsive sizing */
 body.embed-mode {
   background: var(--bg-void);
 }
 
 body.embed-mode .app-shell {
   max-width: 100%;
-  padding: 8px 10px 12px;
-  gap: 10px;
+  padding: 6px 8px 16px;
+  gap: 12px;
 }
 
 body.embed-mode #embedModalBtn {
@@ -88,12 +93,12 @@ body.embed-mode #embedModalBtn {
 }
 
 body.compact-mode .console-card {
-  padding: 12px;
-  gap: 10px;
+  padding: 14px;
+  gap: 12px;
 }
 
 body.compact-mode .vu-canvas-wrap {
-  height: 52px;
+  height: 70px;
 }
 
 /* Header */
@@ -648,15 +653,15 @@ body.compact-mode .vu-canvas-wrap {
 }
 
 .filter-controls {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-@media (min-width: 560px) {
-  .filter-controls {
-    grid-template-columns: 1fr 210px;
-  }
+.dropdown-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .search-box {
@@ -674,13 +679,13 @@ body.compact-mode .vu-canvas-wrap {
 
 .search-box input {
   width: 100%;
-  height: 44px;
+  height: 46px;
   padding: 0 36px 0 38px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-family: inherit;
   outline: none;
   transition: border-color 0.2s;
@@ -707,69 +712,46 @@ body.compact-mode .vu-canvas-wrap {
   cursor: pointer;
 }
 
+.select-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.select-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding-left: 4px;
+  letter-spacing: 0.02em;
+}
+
 .select-wrap select {
   width: 100%;
-  height: 44px;
-  padding: 0 12px;
+  height: 46px;
+  padding: 0 32px 0 12px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
-  background: var(--bg-surface);
+  background-color: var(--bg-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23F59E0B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  appearance: none;
+  -webkit-appearance: none;
   color: var(--text-primary);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
+  font-weight: 600;
   font-family: inherit;
   outline: none;
   cursor: pointer;
+  text-overflow: ellipsis;
+  transition: border-color 0.2s, background-color 0.2s;
 }
 
 .select-wrap select:focus {
   border-color: var(--amber);
-}
-
-/* Filter Chip Scrollers */
-.chip-scroller {
-  display: flex;
-  gap: 7px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-  scrollbar-width: none;
-}
-
-.chip-scroller::-webkit-scrollbar {
-  display: none;
-}
-
-.filter-chip,
-.genre-chip {
-  flex-shrink: 0;
-  min-height: 36px;
-  padding: 0 13px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  transition: all 0.18s;
-}
-
-.filter-chip:hover,
-.genre-chip:hover {
-  border-color: var(--border-strong);
-  color: var(--text-primary);
-}
-
-.filter-chip.active {
-  background: var(--amber-soft);
-  border-color: var(--border-amber);
-  color: var(--amber-bright);
-}
-
-.genre-chip.active {
-  background: var(--emerald-soft);
-  border-color: rgba(16, 185, 129, 0.5);
-  color: #6EE7B7;
+  background-color: var(--bg-panel);
 }
 
 .directory-header {
@@ -1124,11 +1106,197 @@ body.compact-mode .vu-canvas-wrap {
   z-index: 200;
 }
 
-@media (max-width: 420px) {
-  .hide-xs {
-    display: none;
+/* Mobile-First Full-Size Radio Console Enhancements (Phones & Narrow Iframes) */
+@media (max-width: 767px) {
+  .app-shell {
+    padding: 8px 8px 24px;
+    gap: 12px;
   }
+
+  body.embed-mode .app-shell {
+    padding: 4px 6px 14px;
+    gap: 10px;
+  }
+
+  .studio-header {
+    flex-wrap: wrap;
+    padding: 12px;
+    gap: 10px;
+    border-radius: 18px;
+  }
+
+  .brand-mark {
+    width: 42px;
+    height: 42px;
+  }
+
+  .brand-title {
+    font-size: 1.18rem;
+  }
+
+  .brand-subtitle {
+    font-size: 0.82rem;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
   .pill-btn {
-    padding: 0 10px;
+    flex: 1;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 0.88rem;
+  }
+
+  .console-card {
+    padding: 16px 14px;
+    gap: 16px;
+    border-radius: 20px;
+  }
+
+  .on-air-badge {
+    padding: 5px 11px;
+    font-size: 0.78rem;
+  }
+
+  .telemetry-chip {
+    font-size: 0.76rem;
+    padding: 4px 8px;
+  }
+
+  .now-playing-row {
+    gap: 14px;
+  }
+
+  .station-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+    font-size: 1.25rem;
+  }
+
+  .station-name {
+    font-size: 1.26rem;
+    line-height: 1.24;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .station-meta {
+    font-size: 0.92rem;
+    margin-top: 4px;
+  }
+
+  .station-substatus {
+    font-size: 0.82rem;
+    margin-top: 4px;
+  }
+
+  .vu-panel {
+    padding: 12px 12px 10px;
+  }
+
+  .vu-title,
+  .vu-mode {
+    font-size: 0.74rem;
+  }
+
+  .vu-canvas-wrap,
+  body.compact-mode .vu-canvas-wrap {
+    height: 82px;
+  }
+
+  .vu-scale {
+    font-size: 0.7rem;
+    margin-top: 6px;
+  }
+
+  /* Stack big centered transport controls above full-width volume slider */
+  .transport-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .transport-buttons {
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .control-btn {
+    width: 52px;
+    height: 52px;
+  }
+
+  .play-btn {
+    width: 68px;
+    height: 68px;
+  }
+
+  .volume-group {
+    width: 100%;
+    min-width: 0;
+    padding: 4px 2px;
+  }
+
+  .volume-slider {
+    height: 8px;
+  }
+
+  .volume-pct {
+    font-size: 0.86rem;
+    width: 42px;
+  }
+
+  .icon-btn {
+    width: 46px;
+    height: 46px;
+  }
+
+  /* 16px input font prevents iOS Safari auto-zoom on focus */
+  .search-box input,
+  .select-wrap select {
+    height: 50px;
+    font-size: 16px;
+  }
+
+  .select-label {
+    font-size: 0.8rem;
+  }
+
+  .directory-count,
+  .text-btn {
+    font-size: 0.88rem;
+  }
+
+  .station-card {
+    padding: 13px 14px;
+    gap: 13px;
+  }
+
+  .card-badge {
+    width: 52px;
+    height: 52px;
+    font-size: 0.9rem;
+  }
+
+  .card-title {
+    font-size: 1rem;
+  }
+
+  .card-meta {
+    font-size: 0.84rem;
+    margin-top: 4px;
+  }
+
+  .bitrate-pill {
+    font-size: 0.74rem;
+    padding: 2px 7px;
   }
 }

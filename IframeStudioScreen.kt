@@ -291,7 +291,7 @@ fun IframeStudioScreen(
       Surface(
         shape = RoundedCornerShape(20.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
-        modifier = Modifier.fillMaxWidth().height(480.dp).clip(RoundedCornerShape(20.dp)),
+        modifier = Modifier.fillMaxWidth().height(640.dp).clip(RoundedCornerShape(20.dp)),
       ) {
         WebRadioView(
           url = uiState.buildLocalDemoUrl(),

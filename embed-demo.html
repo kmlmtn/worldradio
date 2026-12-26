@@ -2,27 +2,31 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Dünya Radyo — Iframe Gömme Örneği</title>
   <style>
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
-      padding: 16px;
+      padding: 0;
+      width: 100%;
       background: #0F172A;
       color: #E2E8F0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       line-height: 1.5;
+      overflow-x: clip;
     }
     .host-site {
+      width: 100%;
       max-width: 960px;
       margin: 0 auto;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
     .host-header {
-      padding: 14px 16px;
+      padding: 12px 14px;
       border-radius: 14px;
       background: #1E293B;
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -38,7 +42,7 @@
     }
     .host-header h1 {
       margin: 0;
-      font-size: 1.1rem;
+      font-size: 1.08rem;
     }
     .host-header p {
       margin: 4px 0 0;
@@ -56,22 +60,52 @@
     iframe {
       display: block;
       width: 100%;
-      height: 560px;
+      min-height: 700px;
+      height: 82dvh;
       border: 0;
+    }
+    /* Full-width, edge-to-edge radio screen on phones */
+    @media (max-width: 640px) {
+      .host-site {
+        padding: 0;
+        gap: 0;
+      }
+      .host-header {
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        border-top: 0;
+        padding: 10px 12px;
+      }
+      .host-header p {
+        display: none;
+      }
+      .iframe-frame {
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        border-bottom: 0;
+        box-shadow: none;
+      }
+      iframe {
+        width: 100%;
+        min-height: 88dvh;
+        height: 88dvh;
+      }
     }
   </style>
 </head>
 <body>
   <div class="host-site">
     <header class="host-header">
-      <span class="host-tag">Örnek Web Sitesi</span>
-      <h1>Sitenize Gömülü Dünya Radyo Oynatıcısı</h1>
-      <p>Aşağıdaki alan standart bir HTML &lt;iframe&gt; etiketi ile dış web sitenize gömülmüş canlı oynatıcıyı gösterir.</p>
+      <span class="host-tag">Örnek Web Sitesi · Mobil & Masaüstü Uyumlu</span>
+      <h1>Gömülü Dünya Radyo Oynatıcısı</h1>
+      <p>Aşağıdaki alan standart HTML &lt;iframe&gt; ile web sitenize tam genişlikte gömülmüş oynatıcıyı gösterir.</p>
     </header>
     <div class="iframe-frame">
       <iframe
         id="demoIframe"
-        src="index.html?embed=1&compact=1"
+        src="index.html?embed=1"
         title="Dünya Radyo Canlı Gömülü Oynatıcı"
         allow="autoplay; clipboard-write"
         loading="lazy"
@@ -82,13 +116,17 @@
     const params = new URLSearchParams(window.location.search);
     const targetParams = new URLSearchParams();
     targetParams.set('embed', '1');
-    if (params.get('compact') !== '0') targetParams.set('compact', '1');
+    if (params.get('compact') === '1') targetParams.set('compact', '1');
     if (params.get('lowdata') === '1') targetParams.set('lowdata', '1');
     if (params.get('country')) targetParams.set('country', params.get('country'));
     if (params.get('tag')) targetParams.set('tag', params.get('tag'));
-    const h = parseInt(params.get('h') || '560', 10);
+
     const frame = document.getElementById('demoIframe');
-    frame.style.height = (Number.isFinite(h) ? Math.min(760, Math.max(360, h)) : 560) + 'px';
+    const isPhone = window.matchMedia('(max-width: 640px)').matches;
+    const h = parseInt(params.get('h') || '740', 10);
+    if (!isPhone && Number.isFinite(h)) {
+      frame.style.height = Math.min(920, Math.max(560, h)) + 'px';
+    }
     frame.src = 'index.html?' + targetParams.toString();
   </script>
 </body>

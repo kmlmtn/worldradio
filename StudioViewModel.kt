@@ -13,9 +13,9 @@ enum class StudioTab(val routeId: String) {
 }
 
 enum class EmbedLayoutMode(val label: String, val heightPx: Int, val compactParam: Boolean) {
-  COMPACT("Kompakt", 460, true),
-  STANDARD("Standart", 560, true),
-  FULL("Tam Stüdyo", 680, false),
+  COMPACT("Kompakt", 640, true),
+  STANDARD("Standart", 740, false),
+  FULL("Tam Stüdyo", 860, false),
 }
 
 data class StudioUiState(
@@ -60,8 +60,7 @@ data class StudioUiState(
         src="$src"
         title="Dünya Radyo Canlı Web Oynatıcısı"
         width="100%"
-        height="${embedLayoutMode.heightPx}"
-        style="border:0;border-radius:16px;overflow:hidden;max-width:960px;"
+        style="display:block;width:100%;min-height:${embedLayoutMode.heightPx}px;height:85vh;border:0;border-radius:16px;overflow:hidden;"
         allow="autoplay; clipboard-write"
         loading="lazy"
       ></iframe>

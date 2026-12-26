@@ -58,8 +58,7 @@
     searchInput: document.getElementById('searchInput'),
     clearSearchBtn: document.getElementById('clearSearchBtn'),
     countrySelect: document.getElementById('countrySelect'),
-    countryQuickChips: document.getElementById('countryQuickChips'),
-    categoryChips: document.getElementById('categoryChips'),
+    categorySelect: document.getElementById('categorySelect'),
     stationCountLabel: document.getElementById('stationCountLabel'),
     refreshStationsBtn: document.getElementById('refreshStationsBtn'),
     stationList: document.getElementById('stationList'),
@@ -280,23 +279,162 @@
     }
   }
 
-  async function loadAdditionalCountries() {
+  // Curated 120-country global radio catalog (ISO 3166-1 alpha-2 + Turkish labels)
+  const COUNTRIES_120 = [
+    ['TR', 'Türkiye'],
+    ['US', 'Amerika Birleşik Devletleri'],
+    ['GB', 'Birleşik Krallık'],
+    ['DE', 'Almanya'],
+    ['FR', 'Fransa'],
+    ['IT', 'İtalya'],
+    ['ES', 'İspanya'],
+    ['NL', 'Hollanda'],
+    ['JP', 'Japonya'],
+    ['BR', 'Brezilya'],
+    ['CA', 'Kanada'],
+    ['AU', 'Avustralya'],
+    ['RU', 'Rusya'],
+    ['PL', 'Polonya'],
+    ['MX', 'Meksika'],
+    ['AR', 'Arjantin'],
+    ['GR', 'Yunanistan'],
+    ['AZ', 'Azerbaycan'],
+    ['CH', 'İsviçre'],
+    ['AT', 'Avusturya'],
+    ['BE', 'Belçika'],
+    ['SE', 'İsveç'],
+    ['NO', 'Norveç'],
+    ['DK', 'Danimarka'],
+    ['FI', 'Finlandiya'],
+    ['PT', 'Portekiz'],
+    ['IE', 'İrlanda'],
+    ['CZ', 'Çekya'],
+    ['RO', 'Romanya'],
+    ['HU', 'Macaristan'],
+    ['BG', 'Bulgaristan'],
+    ['UA', 'Ukrayna'],
+    ['RS', 'Sırbistan'],
+    ['HR', 'Hırvatistan'],
+    ['BA', 'Bosna-Hersek'],
+    ['AL', 'Arnavutluk'],
+    ['MK', 'Kuzey Makedonya'],
+    ['SI', 'Slovenya'],
+    ['SK', 'Slovakya'],
+    ['LT', 'Litvanya'],
+    ['LV', 'Letonya'],
+    ['EE', 'Estonya'],
+    ['CY', 'Kıbrıs'],
+    ['MT', 'Malta'],
+    ['IS', 'İzlanda'],
+    ['LU', 'Lüksemburg'],
+    ['MD', 'Moldova'],
+    ['BY', 'Belarus'],
+    ['GE', 'Gürcistan'],
+    ['AM', 'Ermenistan'],
+    ['KZ', 'Kazakistan'],
+    ['UZ', 'Özbekistan'],
+    ['KG', 'Kırgızistan'],
+    ['TM', 'Türkmenistan'],
+    ['TJ', 'Tacikistan'],
+    ['IN', 'Hindistan'],
+    ['CN', 'Çin'],
+    ['KR', 'Güney Kore'],
+    ['ID', 'Endonezya'],
+    ['TH', 'Tayland'],
+    ['VN', 'Vietnam'],
+    ['PH', 'Filipinler'],
+    ['MY', 'Malezya'],
+    ['SG', 'Singapur'],
+    ['TW', 'Tayvan'],
+    ['HK', 'Hong Kong'],
+    ['PK', 'Pakistan'],
+    ['BD', 'Bangladeş'],
+    ['LK', 'Sri Lanka'],
+    ['NP', 'Nepal'],
+    ['MN', 'Moğolistan'],
+    ['KH', 'Kamboçya'],
+    ['SA', 'Suudi Arabistan'],
+    ['AE', 'Birleşik Arap Emirlikleri'],
+    ['QA', 'Katar'],
+    ['KW', 'Kuveyt'],
+    ['BH', 'Bahreyn'],
+    ['OM', 'Umman'],
+    ['JO', 'Ürdün'],
+    ['LB', 'Lübnan'],
+    ['IQ', 'Irak'],
+    ['IR', 'İran'],
+    ['IL', 'İsrail'],
+    ['EG', 'Mısır'],
+    ['MA', 'Fas'],
+    ['DZ', 'Cezayir'],
+    ['TN', 'Tunus'],
+    ['LY', 'Libya'],
+    ['ZA', 'Güney Afrika'],
+    ['NG', 'Nijerya'],
+    ['KE', 'Kenya'],
+    ['GH', 'Gana'],
+    ['ET', 'Etiyopya'],
+    ['TZ', 'Tanzanya'],
+    ['UG', 'Uganda'],
+    ['SN', 'Senegal'],
+    ['CM', 'Kamerun'],
+    ['CI', 'Fildişi Sahili'],
+    ['CO', 'Kolombiya'],
+    ['CL', 'Şili'],
+    ['PE', 'Peru'],
+    ['VE', 'Venezuela'],
+    ['EC', 'Ekvador'],
+    ['UY', 'Uruguay'],
+    ['PY', 'Paraguay'],
+    ['BO', 'Bolivya'],
+    ['CR', 'Kosta Rika'],
+    ['PA', 'Panama'],
+    ['DO', 'Dominik Cumhuriyeti'],
+    ['CU', 'Küba'],
+    ['GT', 'Guatemala'],
+    ['HN', 'Honduras'],
+    ['SV', 'El Salvador'],
+    ['NI', 'Nikaragua'],
+    ['JM', 'Jamaika'],
+    ['PR', 'Porto Riko'],
+    ['TT', 'Trinidad ve Tobago'],
+    ['NZ', 'Yeni Zelanda'],
+    ['ME', 'Karadağ'],
+    ['XK', 'Kosova'],
+  ];
+
+  function populateCountryDropdown() {
+    const frag = document.createDocumentFragment();
+    COUNTRIES_120.forEach(([code, name]) => {
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = name;
+      opt.dataset.baseName = name;
+      frag.appendChild(opt);
+    });
+    el.countrySelect.appendChild(frag);
+  }
+
+  async function loadCountryStationCounts() {
     if (state.lowDataMode) return;
     try {
-      const list = await apiFetch('/json/countries?order=stationcount&reverse=true&limit=65');
+      const list = await apiFetch('/json/countries?order=stationcount&reverse=true&limit=250');
       if (!Array.isArray(list)) return;
-      const existing = new Set(Array.from(el.countrySelect.options).map((o) => o.value));
+      const countByCode = new Map();
       list.forEach((c) => {
         const code = (c.iso_3166_1 || '').toUpperCase();
-        if (!code || code.length !== 2 || existing.has(code)) return;
-        existing.add(code);
-        const opt = document.createElement('option');
-        opt.value = code;
-        opt.textContent = `${c.name} (${c.stationcount})`;
-        el.countrySelect.appendChild(opt);
+        if (code && code.length === 2 && Number(c.stationcount) > 0) {
+          countByCode.set(code, (countByCode.get(code) || 0) + Number(c.stationcount));
+        }
+      });
+      Array.from(el.countrySelect.options).forEach((opt) => {
+        const count = countByCode.get(opt.value);
+        if (count && opt.dataset.baseName) {
+          opt.textContent = `${opt.dataset.baseName} (${count})`;
+        }
       });
     } catch {
-      // Built-in popular country list remains available
+      // Built-in 120-country dropdown remains fully functional
     }
   }
 
@@ -1042,9 +1180,9 @@
 
     const query = params.toString();
     const src = query ? `${baseUrl}?${query}` : baseUrl;
-    const height = el.embedCompactCheck.checked ? '540' : '680';
+    const minHeight = el.embedCompactCheck.checked ? '640px' : '760px';
 
-    return `<iframe\n  src="${src}"\n  title="Dünya Radyo Canlı Oynatıcı"\n  width="100%"\n  height="${height}"\n  style="border:0;border-radius:16px;overflow:hidden;max-width:960px;"\n  allow="autoplay; clipboard-write"\n  loading="lazy"\n></iframe>`;
+    return `<iframe\n  src="${src}"\n  title="Dünya Radyo Canlı Oynatıcı"\n  width="100%"\n  style="display:block;width:100%;min-height:${minHeight};height:85vh;border:0;border-radius:16px;overflow:hidden;"\n  allow="autoplay; clipboard-write"\n  loading="lazy"\n></iframe>`;
   }
 
   function updateEmbedPreviewCode() {
@@ -1062,13 +1200,8 @@
 
   // ---------- Filter Sync ----------
   function syncFilterUi() {
-    el.countrySelect.value = state.selectedCountry === 'FAV' ? '' : state.selectedCountry;
-    el.countryQuickChips.querySelectorAll('.filter-chip').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.country === state.selectedCountry);
-    });
-    el.categoryChips.querySelectorAll('.genre-chip').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.tag === state.selectedTag);
-    });
+    el.countrySelect.value = state.selectedCountry;
+    el.categorySelect.value = state.selectedTag;
   }
 
   // ---------- Event Wiring ----------
@@ -1107,26 +1240,15 @@
       fetchStations();
     });
 
-    // Country Select & Quick Chips
+    // Country & Category Dropdown Menus
     el.countrySelect.addEventListener('change', (e) => {
       state.selectedCountry = e.target.value;
       syncFilterUi();
       fetchStations();
     });
 
-    el.countryQuickChips.addEventListener('click', (e) => {
-      const btn = e.target.closest('.filter-chip');
-      if (!btn) return;
-      state.selectedCountry = btn.dataset.country || '';
-      syncFilterUi();
-      fetchStations();
-    });
-
-    // Category Chips
-    el.categoryChips.addEventListener('click', (e) => {
-      const btn = e.target.closest('.genre-chip');
-      if (!btn) return;
-      state.selectedTag = btn.dataset.tag || '';
+    el.categorySelect.addEventListener('change', (e) => {
+      state.selectedTag = e.target.value;
       syncFilterUi();
       fetchStations();
     });
@@ -1205,6 +1327,7 @@
 
   // ---------- Bootstrap ----------
   function init() {
+    populateCountryDropdown();
     applyUrlParameters();
     applyLowDataModeUi();
     syncFilterUi();
@@ -1220,7 +1343,7 @@
     requestAnimationFrame(drawVuMeter);
 
     fetchStations();
-    loadAdditionalCountries();
+    loadCountryStationCounts();
   }
 
   init();
