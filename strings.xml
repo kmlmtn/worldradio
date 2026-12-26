@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Dünya Radyo</string>
+    <string name="app_name">Dünyanın Radyosu</string>
     <string name="nav_web_player">Web Oynatıcı</string>
     <string name="nav_iframe_studio">Iframe Gömme</string>
     <string name="nav_deploy_guide">Kurulum</string>
@@ -21,7 +21,7 @@
     <string name="embed_live_preview_heading">Örnek Web Sayfasında Canlı Önizleme</string>
     <string name="deploy_title">Bağımsız Web Sürümü Kurulumu</string>
     <string name="deploy_subtitle">Projenin /web klasörü Android uygulamasından tamamen bağımsız çalışır; herhangi bir web sunucusuna yükleyebilirsiniz.</string>
-    <string name="notification_channel_name">Dünya Radyo Arka Plan Yayını</string>
-    <string name="notification_playing_title">Dünya Radyo Çalıyor</string>
+    <string name="notification_channel_name">Dünyanın Radyosu Arka Plan Yayını</string>
+    <string name="notification_playing_title">Dünyanın Radyosu Çalıyor</string>
     <string name="notification_playing_fallback">Canlı radyo yayını arka planda devam ediyor</string>
 </resources>
